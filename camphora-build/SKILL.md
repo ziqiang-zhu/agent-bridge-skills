@@ -63,7 +63,7 @@ make menuconfig        # 交互式配置（Kconfiglib）
 make sysroot           # 阶段一：填基础 sysroot（libc、C++ 运行时、第三方软件）
 make config            # 阶段二：设 CMAKE_SYSROOT 的二次配置
 make build             # 构建（.config 较新时自动先失效重跑两阶段；内核/U-Boot defconfig 按需应用）
-make install           # 构建 + 安装到 out/sysroot（镜像在 images/）
+make install           # 构建 + 安装到 .binary/out/sysroot（make images 后镜像在 images/）
 make nfs               # 擦除 NFS 根后用同一个 cmake --install 装进去（须给 NFS_INSTALL_PREFIX，擦除要 sudo）
 make docs              # 单独构建文档站（sphinx-docs 已入默认构建）
 make savedefconfigs    # 重新生成内核/U-Boot defconfig（构建树内生成 + 打印路径，需人工核对）
@@ -133,7 +133,7 @@ Agent 环境下 make 换用 `/usr/bin/make`（见上文"Agent 执行环境注意
   （`.binary/sysroot`）原样搬进安装前缀，`sysroot-base`（glibc 与源码模式补入的
   C++ 头/库）等组件再叠加；`--prefix` 指到 `.binary/sysroot` 本身会被守卫直接拒绝
 - tftp/NFS 部署：`make nfs` **擦除 NFS 根后用同一个 `cmake --install` 装进去**
-  （`NFS_INSTALL_PREFIX`，无默认值、必须设置，为空则不动作；不再依赖 `out/sysroot`、
+  （`NFS_INSTALL_PREFIX`，无默认值、必须设置，为空则不动作；不依赖 `.binary/out/sysroot`、
   也不经过拷贝；板子跑过之后该目录里有 root 属主状态，擦除需 `sudo make nfs ...`，
   擦除失败则不安装）；目标板还开着时先按 agent-bridge-nfs-reinstall 停到 U-Boot 再擦，
   增量覆盖（不擦除）走 `make install INSTALL_PREFIX=<NFS 根>`；部署前若板端已运行过，
@@ -144,7 +144,7 @@ Agent 环境下 make 换用 `/usr/bin/make`（见上文"Agent 执行环境注意
 
 ## 输出布局
 
-- `out/sysroot/images/`：zImage、dtb、u-boot-dtb.imx、uboot_env
-- `out/sysroot/`：sysroot 组件（glibc、busybox、Qt 等）
-- `out/sysroot/share/doc/`：文档站 HTML
+- `.binary/out/sysroot/images/`：zImage、dtb、u-boot-dtb.imx、uboot_env、rootfs/sdk/app.img（`make images` 产出）
+- `.binary/out/sysroot/`：sysroot 组件（glibc、busybox、Qt 等）
+- `.binary/out/sysroot/share/doc/`：文档站 HTML
 - `.binary/bsp/{kernel,uboot}/`：内核/U-Boot 构建中间产物

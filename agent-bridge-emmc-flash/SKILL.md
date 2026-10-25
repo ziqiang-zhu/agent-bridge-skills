@@ -28,7 +28,7 @@ metadata:
 ## 安全写入规则
 
 - **绝不写正在运行的槽位**：eMMC 态下 rootfs-a 是挂载中的 squashfs 的 backing device，覆写属未定义行为；要换它就写另一槽再 `boot_slot` 切换；
-- **警惕 /images 里的陈旧文件**：NFS 根的 `/images` 由宿主手工拷入，可能落后于板上已修复的版本——用它刷 U-Boot/env 会 **回灌已修复的缺陷**（实例：usdhc1 误禁用的 U-Boot 曾被旧镜像回灌，复发 U016）。刷引导组件前核对宿主 `out/sysroot/images/` 的构建时间与 `.binary` 产物一致，必要时先 `make install` 再拷贝；
+- **警惕 /images 里的陈旧文件**：NFS 根的 `/images` 由宿主手工拷入，可能落后于板上已修复的版本——用它刷 U-Boot/env 会 **回灌已修复的缺陷**（实例：usdhc1 误禁用的 U-Boot 曾被旧镜像回灌，复发 U016）。刷引导组件前核对宿主 `.binary/out/sysroot/images/` 的构建时间（`make nfs` 已把三镜像随装到位，2026-10-26 起无需手工拷贝）；
 - **增量优先**：日常迭代只 dd 变更的镜像槽，不动 env 与 U-Boot（回灌面最小）；全量刷（含引导组件）才走 `update-emmc-flash --yes`；
 - 每次写入后读回校验是固定动作（脚本内置；手工 dd 用 `head -c $(wc -c < img) <dev> | cmp - img`）。
 
